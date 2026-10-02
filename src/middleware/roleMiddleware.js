@@ -18,4 +18,5 @@ const roleMiddleware = (...allowedRoles) => {
   };
 };
 
-module.exports = roleMiddleware;
+// Export as an object
+module.exports = { roleMiddleware };

@@ -1,40 +1,13 @@
 const express = require("express");
-
 const router = express.Router();
+const resourceController = require("../controller/resourceController");
 
-const {
-  createResource,
-  getAllResources,
-  getActiveResources,
-  getFeaturedResources,
-  getResourceById,
-  getResourcesByCategory,
-  updateResource,
-  deleteResource
-} = require("../controller/resourceController");
-
-// CREATE
-router.post("/create", createResource);
-
-// GET ALL
-router.get("/all", getAllResources);
-
-// GET ACTIVE
-router.get("/active", getActiveResources);
-
-// GET FEATURED
-router.get("/featured", getFeaturedResources);
-
-// GET BY CATEGORY
-router.get("/category/:categoryId", getResourcesByCategory);
-
-// GET BY ID
-router.get("/:id", getResourceById);
-
-// UPDATE
-router.put("/update/:id", updateResource);
-
-// DELETE
-router.delete("/delete/:id", deleteResource);
+router.post("/create", resourceController.createResource);
+router.get("/all", resourceController.getAllResources);
+router.get("/featured", resourceController.getFeaturedResources);
+router.get("/category/:categoryId", resourceController.getResourcesByCategory);
+router.get("/:id", resourceController.getResourceById);
+router.put(["/update/:id", "/:id"], resourceController.updateResource);
+router.delete(["/delete/:id", "/:id"], resourceController.deleteResource);
 
 module.exports = router;

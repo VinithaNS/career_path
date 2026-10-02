@@ -1,71 +1,14 @@
 const express = require("express");
-
 const router = express.Router();
+const collegeController = require("../controller/collegeController");
 
-const {
-  createCollege,
-  getAllColleges,
-  getActiveColleges,
-  getCollegeById,
-  searchColleges,
-  getCollegesByState,
-  getCollegesByCity,
-  updateCollege,
-  deleteCollege
-} = require("../controller/collegeController");
-
-// =====================================================
-// CREATE
-// =====================================================
-
-router.post("/create", createCollege);
-
-// =====================================================
-// GET ALL
-// =====================================================
-
-router.get("/all", getAllColleges);
-
-// =====================================================
-// GET ACTIVE
-// =====================================================
-
-router.get("/active", getActiveColleges);
-
-// =====================================================
-// SEARCH
-// =====================================================
-
-router.get("/search", searchColleges);
-
-// =====================================================
-// GET BY STATE
-// =====================================================
-
-router.get("/state/:state", getCollegesByState);
-
-// =====================================================
-// GET BY CITY
-// =====================================================
-
-router.get("/city/:city", getCollegesByCity);
-
-// =====================================================
-// GET BY ID
-// =====================================================
-
-router.get("/:id", getCollegeById);
-
-// =====================================================
-// UPDATE
-// =====================================================
-
-router.put("/update/:id", updateCollege);
-
-// =====================================================
-// DELETE
-// =====================================================
-
-router.delete("/delete/:id", deleteCollege);
+router.post("/create", collegeController.createCollege);
+router.get("/all", collegeController.getAllColleges);
+router.get("/search", collegeController.searchColleges);
+router.get("/state/:state", collegeController.getCollegesByState);
+router.get("/city/:city", collegeController.getCollegesByCity);
+router.get("/:id", collegeController.getCollegeById);
+router.put(["/update/:id", "/:id"], collegeController.updateCollege);
+router.delete(["/delete/:id", "/:id"], collegeController.deleteCollege);
 
 module.exports = router;

@@ -1,250 +1,64 @@
-const assessmentQuestionService =
-  require(
-    "../services/assessmentQuestionService"
-  );
+const AssessmentQuestion = require("../model/assessment/assessmentQuestionModel");
 
-
-// =====================================================
-// CREATE
-// =====================================================
-
-const createAssessmentQuestion = async (
-  req,
-  res
-) => {
+exports.createQuestion = async (req, res) => {
   try {
-
-    const question =
-      await assessmentQuestionService
-        .createAssessmentQuestion(
-          req.body
-        );
-
-    return res.status(201).json({
-      success: true,
-      message:
-        "Assessment question created successfully",
-      data: question
-    });
-
-  } catch (error) {
-
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
-
+    const question = await AssessmentQuestion.create(req.body);
+    res.status(201).json(question);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-
-// =====================================================
-// GET ALL
-// =====================================================
-
-const getAllAssessmentQuestions = async (
-  req,
-  res
-) => {
+exports.getAllQuestions = async (req, res) => {
   try {
-
-    const questions =
-      await assessmentQuestionService
-        .getAllAssessmentQuestions();
-
-    return res.status(200).json({
-      success: true,
-      message:
-        "Assessment questions fetched successfully",
-      data: questions
-    });
-
-  } catch (error) {
-
-    return res.status(500).json({
-      success: false,
-      message: error.message
-    });
-
+    const questions = await AssessmentQuestion.find({ isActive: true });
+    res.json(questions);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-
-// =====================================================
-// GET QUESTIONS BY ASSESSMENT
-// =====================================================
-
-const getQuestionsByAssessment = async (
-  req,
-  res
-) => {
+exports.getQuestionsByAssessmentId = async (req, res) => {
   try {
-
-    const questions =
-      await assessmentQuestionService
-        .getQuestionsByAssessment(
-          req.params.assessmentId
-        );
-
-    return res.status(200).json({
-      success: true,
-      message:
-        "Assessment questions fetched successfully",
-      data: questions
-    });
-
-  } catch (error) {
-
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
-
+    const questions = await AssessmentQuestion.find({
+      assessment: req.params.assessmentId,
+      isActive: true
+    }).select("-correctAnswer -explanation");
+    res.json(questions);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-
-// =====================================================
-// GET BY ID
-// =====================================================
-
-const getAssessmentQuestionById = async (
-  req,
-  res
-) => {
+exports.getQuestionById = async (req, res) => {
   try {
-
-    const question =
-      await assessmentQuestionService
-        .getAssessmentQuestionById(
-          req.params.id
-        );
-
-    return res.status(200).json({
-      success: true,
-      message:
-        "Assessment question fetched successfully",
-      data: question
-    });
-
-  } catch (error) {
-
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
-
+    const question = await AssessmentQuestion.findById(req.params.id);
+    if (!question)
+      return res.status(404).json({ message: "Question not found" });
+    res.json(question);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-
-// =====================================================
-// UPDATE
-// =====================================================
-
-const updateAssessmentQuestion = async (
-  req,
-  res
-) => {
+exports.updateQuestion = async (req, res) => {
   try {
-
-    const question =
-      await assessmentQuestionService
-        .updateAssessmentQuestion(
-          req.params.id,
-          req.body
-        );
-
-    return res.status(200).json({
-      success: true,
-      message:
-        "Assessment question updated successfully",
-      data: question
-    });
-
-  } catch (error) {
-
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
-
+    const updated = await AssessmentQuestion.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-
-// =====================================================
-// DELETE
-// =====================================================
-
-const deleteAssessmentQuestion = async (
-  req,
-  res
-) => {
+exports.deleteQuestion = async (req, res) => {
   try {
-
-    const result =
-      await assessmentQuestionService
-        .deleteAssessmentQuestion(
-          req.params.id
-        );
-
-    return res.status(200).json({
-      success: true,
-      message: result.message
-    });
-
-  } catch (error) {
-
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
-
+    await AssessmentQuestion.findByIdAndDelete(req.params.id);
+    res.json({ message: "Question deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-};
-
-
-// =====================================================
-// TOGGLE STATUS
-// =====================================================
-
-const toggleQuestionStatus = async (
-  req,
-  res
-) => {
-  try {
-
-    const question =
-      await assessmentQuestionService
-        .toggleQuestionStatus(
-          req.params.id
-        );
-
-    return res.status(200).json({
-      success: true,
-      message:
-        "Question status updated successfully",
-      data: question
-    });
-
-  } catch (error) {
-
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
-
-  }
-};
-
-
-module.exports = {
-  createAssessmentQuestion,
-  getAllAssessmentQuestions,
-  getQuestionsByAssessment,
-  getAssessmentQuestionById,
-  updateAssessmentQuestion,
-  deleteAssessmentQuestion,
-  toggleQuestionStatus
 };

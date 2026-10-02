@@ -1,43 +1,65 @@
-const eleventhGroupService = require("../services/eleventhGroupService");
+const EleventhGroup = require("../model/core/eleventhGroupModel");
 
-const getAllEleventhGroups = async (req, res) => {
+exports.createGroup = async (req, res) => {
   try {
-    const groups = await eleventhGroupService.getAllEleventhGroups();
-    return res
-      .status(200)
-      .json({ success: true, count: groups.length, data: groups });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    const group = await EleventhGroup.create(req.body);
+    res.status(201).json(group);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-const getEleventhGroupById = async (req, res) => {
+exports.getAllGroups = async (req, res) => {
   try {
-    const group = await eleventhGroupService.getEleventhGroupById(
-      req.params.id
+    const groups = await EleventhGroup.find({ isActive: true }).sort({
+      displayOrder: 1
+    });
+    res.json(groups);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.getGroupById = async (req, res) => {
+  try {
+    const group = await EleventhGroup.findById(req.params.id);
+    if (!group) return res.status(404).json({ message: "Group not found" });
+    res.json(group);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.getGroupsByCategory = async (req, res) => {
+  try {
+    const groups = await EleventhGroup.find({
+      categoryId: req.params.categoryId,
+      isActive: true
+    });
+    res.json(groups);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.updateGroup = async (req, res) => {
+  try {
+    const updated = await EleventhGroup.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
     );
-    if (!group) {
-      return res
-        .status(404)
-        .json({ success: false, message: "11th Grade Group not found" });
-    }
-    return res.status(200).json({ success: true, data: group });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-const createEleventhGroup = async (req, res) => {
+exports.deleteGroup = async (req, res) => {
   try {
-    const group = await eleventhGroupService.createEleventhGroup(req.body);
-    return res.status(201).json({ success: true, data: group });
-  } catch (error) {
-    return res.status(400).json({ success: false, message: error.message });
+    await EleventhGroup.findByIdAndDelete(req.params.id);
+    res.json({ message: "Eleventh group deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-};
-
-module.exports = {
-  getAllEleventhGroups,
-  getEleventhGroupById,
-  createEleventhGroup
 };

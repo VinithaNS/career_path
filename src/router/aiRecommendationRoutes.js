@@ -1,43 +1,14 @@
 const express = require("express");
-
 const router = express.Router();
+const aiRecommendationController = require("../controller/aiRecommendationController");
+const authMiddleware = require("../middleware/authMiddleware");
 
-const {
-  createRecommendation,
-  getRecommendationById,
-  getStudentRecommendations,
-  getLatestRecommendation,
-  deleteRecommendation
-} = require("../controller/aiRecommendationController");
-
-// =====================================================
-// CREATE AI RECOMMENDATION
-// =====================================================
-
-router.post("/create", createRecommendation);
-
-// =====================================================
-// GET STUDENT RECOMMENDATIONS
-// =====================================================
-
-router.get("/student/:studentId", getStudentRecommendations);
-
-// =====================================================
-// GET LATEST STUDENT RECOMMENDATION
-// =====================================================
-
-router.get("/student/:studentId/latest", getLatestRecommendation);
-
-// =====================================================
-// GET RECOMMENDATION BY ID
-// =====================================================
-
-router.get("/:id", getRecommendationById);
-
-// =====================================================
-// DELETE
-// =====================================================
-
-router.delete("/delete/:id", deleteRecommendation);
+router.post("/create", aiRecommendationController.createRecommendation);
+router.get(
+  "/student/:studentId/latest",
+  authMiddleware,
+  aiRecommendationController.getLatestByStudent
+);
+router.get("/:id", aiRecommendationController.getRecommendationById);
 
 module.exports = router;

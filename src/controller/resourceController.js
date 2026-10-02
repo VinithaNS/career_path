@@ -1,160 +1,71 @@
-const resourceService = require("../services/resourceService");
+const Resource = require("../model/resource/resourceModel");
 
-// CREATE
-const createResource = async (req, res) => {
+exports.createResource = async (req, res) => {
   try {
-    const resource = await resourceService.createResource(req.body);
-
-    return res.status(201).json({
-      success: true,
-      message: "Resource created successfully",
-      data: resource
-    });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    const resource = await Resource.create(req.body);
+    res.status(201).json(resource);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-// GET ALL
-const getAllResources = async (req, res) => {
+exports.getAllResources = async (req, res) => {
   try {
-    const resources = await resourceService.getAllResources();
-
-    return res.status(200).json({
-      success: true,
-      message: "Resources fetched successfully",
-      data: resources
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    const resources = await Resource.find({ isActive: true });
+    res.json(resources);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// GET ACTIVE
-const getActiveResources = async (req, res) => {
+exports.getFeaturedResources = async (req, res) => {
   try {
-    const resources = await resourceService.getActiveResources();
-
-    return res.status(200).json({
-      success: true,
-      message: "Active resources fetched successfully",
-      data: resources
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    const resources = await Resource.find({ isFeatured: true, isActive: true });
+    res.json(resources);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// GET FEATURED
-const getFeaturedResources = async (req, res) => {
+exports.getResourcesByCategory = async (req, res) => {
   try {
-    const resources = await resourceService.getFeaturedResources();
-
-    return res.status(200).json({
-      success: true,
-      message: "Featured resources fetched successfully",
-      data: resources
+    const resources = await Resource.find({
+      category: req.params.categoryId,
+      isActive: true
     });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    res.json(resources);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// GET BY ID
-const getResourceById = async (req, res) => {
+exports.getResourceById = async (req, res) => {
   try {
-    const resource = await resourceService.getResourceById(req.params.id);
-
-    return res.status(200).json({
-      success: true,
-      message: "Resource fetched successfully",
-      data: resource
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
+    const resource = await Resource.findById(req.params.id);
+    if (!resource)
+      return res.status(404).json({ message: "Resource not found" });
+    res.json(resource);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// GET BY CATEGORY
-const getResourcesByCategory = async (req, res) => {
+exports.updateResource = async (req, res) => {
   try {
-    const resources = await resourceService.getResourcesByCategory(
-      req.params.categoryId
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Resources fetched by category successfully",
-      data: resources
+    const updated = await Resource.findByIdAndUpdate(req.params.id, req.body, {
+      new: true
     });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-// UPDATE
-const updateResource = async (req, res) => {
+exports.deleteResource = async (req, res) => {
   try {
-    const resource = await resourceService.updateResource(
-      req.params.id,
-      req.body
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Resource updated successfully",
-      data: resource
-    });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    await Resource.findByIdAndDelete(req.params.id);
+    res.json({ message: "Resource deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-};
-
-// DELETE
-const deleteResource = async (req, res) => {
-  try {
-    const result = await resourceService.deleteResource(req.params.id);
-
-    return res.status(200).json({
-      success: true,
-      message: result.message
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-module.exports = {
-  createResource,
-  getAllResources,
-  getActiveResources,
-  getFeaturedResources,
-  getResourceById,
-  getResourcesByCategory,
-  updateResource,
-  deleteResource
 };

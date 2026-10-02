@@ -1,75 +1,83 @@
-const degreeCourseService = require("../services/degreeCourseService");
+const DegreeCourse = require("../model/core/degreeCourseModel");
 
-const getActiveDegreeCourses = async (req, res) => {
+exports.createCourse = async (req, res) => {
   try {
-    const courses = await degreeCourseService.getActiveDegreeCourses();
-    return res
-      .status(200)
-      .json({ success: true, count: courses.length, data: courses });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    const course = await DegreeCourse.create(req.body);
+    res.status(201).json(course);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-const getAllDegreeCourses = async (req, res) => {
+exports.getAllCourses = async (req, res) => {
   try {
-    const courses = await degreeCourseService.getAllDegreeCourses();
-    return res
-      .status(200)
-      .json({ success: true, count: courses.length, data: courses });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    const courses = await DegreeCourse.find({ isActive: true }).populate(
+      "colleges"
+    );
+    res.json(courses);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-const getDegreeCourseById = async (req, res) => {
+exports.searchCourses = async (req, res) => {
   try {
-    const course = await degreeCourseService.getDegreeCourseById(req.params.id);
-    if (!course) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Degree course not found" });
-    }
-    return res.status(200).json({ success: true, data: course });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    const q = req.query.search || "";
+    const courses = await DegreeCourse.find({
+      $or: [
+        { courseName: { $regex: q, $options: "i" } },
+        { courseCode: { $regex: q, $options: "i" } }
+      ],
+      isActive: true
+    }).populate("colleges");
+    res.json(courses);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-const getCourseByName = async (req, res) => {
+exports.getCoursesByCategory = async (req, res) => {
   try {
-    const { name } = req.query;
-    if (!name) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Course name is required" });
-    }
-    const course = await degreeCourseService.getCourseByName(name);
-    if (!course) {
-      return res.status(404).json({
-        success: false,
-        message: `No course matching '${name}' found`
-      });
-    }
-    return res.status(200).json({ success: true, data: course });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    const courses = await DegreeCourse.find({
+      categoryId: req.params.categoryId,
+      isActive: true
+    }).populate("colleges");
+    res.json(courses);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-const createDegreeCourse = async (req, res) => {
+exports.getCourseById = async (req, res) => {
   try {
-    const course = await degreeCourseService.createDegreeCourse(req.body);
-    return res.status(201).json({ success: true, data: course });
-  } catch (error) {
-    return res.status(400).json({ success: false, message: error.message });
+    const course = await DegreeCourse.findById(req.params.id).populate(
+      "colleges"
+    );
+    if (!course) return res.status(404).json({ message: "Course not found" });
+    res.json(course);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-module.exports = {
-  getActiveDegreeCourses,
-  getAllDegreeCourses,
-  getDegreeCourseById,
-  getCourseByName,
-  createDegreeCourse
+exports.updateCourse = async (req, res) => {
+  try {
+    const updated = await DegreeCourse.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+exports.deleteCourse = async (req, res) => {
+  try {
+    await DegreeCourse.findByIdAndDelete(req.params.id);
+    res.json({ message: "Degree course deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 };

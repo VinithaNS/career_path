@@ -1,14 +1,15 @@
 const express = require("express");
 const router = express.Router();
-const {
-  getAllEleventhGroups,
-  getEleventhGroupById,
-  createEleventhGroup
-} = require("../controller/eleventhGroupController");
+const eleventhGroupController = require("../controller/eleventhGroupController");
 
-router.get("/active", getAllEleventhGroups);
-router.get("/all", getAllEleventhGroups);
-router.post("/create", createEleventhGroup);
-router.get("/:id", getEleventhGroupById);
+router.post("/create", eleventhGroupController.createGroup);
+router.get("/all", eleventhGroupController.getAllGroups);
+router.get(
+  "/category/:categoryId",
+  eleventhGroupController.getGroupsByCategory
+);
+router.get("/:id", eleventhGroupController.getGroupById);
+router.put(["/update/:id", "/:id"], eleventhGroupController.updateGroup);
+router.delete(["/delete/:id", "/:id"], eleventhGroupController.deleteGroup);
 
 module.exports = router;

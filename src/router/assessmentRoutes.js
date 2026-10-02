@@ -1,36 +1,12 @@
 const express = require("express");
-
 const router = express.Router();
+const assessmentController = require("../controller/assessmentController");
 
-const {
-  createAssessment,
-  getAllAssessments,
-  getActiveAssessments,
-  getAssessmentById,
-  updateAssessment,
-  deleteAssessment,
-  publishAssessment
-} = require("../controller/assessmentController");
-
-// CREATE
-router.post("/create", createAssessment);
-
-// GET ALL
-router.get("/all", getAllAssessments);
-
-// GET ACTIVE
-router.get("/active", getActiveAssessments);
-
-// GET BY ID
-router.get("/:id", getAssessmentById);
-
-// UPDATE
-router.put("/update/:id", updateAssessment);
-
-// PUBLISH
-router.patch("/publish/:assessmentId", publishAssessment);
-
-// DELETE
-router.delete("/delete/:id", deleteAssessment);
+router.post("/create", assessmentController.createAssessment);
+router.get("/all", assessmentController.getAllAssessments);
+router.get("/:id", assessmentController.getAssessmentById);
+router.patch("/publish/:id", assessmentController.publishAssessment);
+router.put(["/update/:id", "/:id"], assessmentController.updateAssessment);
+router.delete(["/delete/:id", "/:id"], assessmentController.deleteAssessment);
 
 module.exports = router;

@@ -1,30 +1,8 @@
 const express = require("express");
-
-const {
-  register,
-  login,
-  getMe,
-  updateProfile,
-  uploadAvatar
-} = require("../controller/authController");
-
-const authMiddleware = require("../middleware/authMiddleware");
-const upload = require("../middleware/uploadMiddleware");
-
 const router = express.Router();
+const authController = require("../controller/authController");
 
-// PUBLIC
-router.post("/register", register);
-router.post("/login", login);
-
-// PROTECTED
-router.get("/me", authMiddleware, getMe);
-router.put("/update-profile", authMiddleware, updateProfile);
-router.post(
-  "/upload-avatar",
-  authMiddleware,
-  upload.single("avatar"),
-  uploadAvatar
-);
+router.post("/register", authController.register);
+router.post("/login", authController.login);
 
 module.exports = router;

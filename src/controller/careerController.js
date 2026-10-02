@@ -1,166 +1,78 @@
-const careerService = require("../services/careerService");
+const Career = require("../model/career/careerModel");
 
-// =====================================================
-// CREATE CAREER
-// =====================================================
-
-const createCareer = async (req, res) => {
+exports.createCareer = async (req, res) => {
   try {
-    const career = await careerService.createCareer(req.body);
-
-    return res.status(201).json({
-      success: true,
-      message: "Career created successfully",
-      data: career
-    });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    const career = await Career.create(req.body);
+    res.status(201).json(career);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET ALL CAREERS
-// =====================================================
-
-const getAllCareers = async (req, res) => {
+exports.getAllCareers = async (req, res) => {
   try {
-    const careers = await careerService.getAllCareers();
-
-    return res.status(200).json({
-      success: true,
-      message: "Careers fetched successfully",
-      count: careers.length,
-      data: careers
+    const careers = await Career.find({ isActive: true }).sort({
+      displayOrder: 1
     });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    res.json(careers);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET CAREER BY ID
-// =====================================================
-
-const getCareerById = async (req, res) => {
+exports.getFeaturedCareers = async (req, res) => {
   try {
-    const career = await careerService.getCareerById(req.params.id);
-
-    return res.status(200).json({
-      success: true,
-      message: "Career fetched successfully",
-      data: career
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
+    const careers = await Career.find({ isFeatured: true, isActive: true });
+    res.json(careers);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// UPDATE CAREER
-// =====================================================
-
-const updateCareer = async (req, res) => {
+exports.searchCareers = async (req, res) => {
   try {
-    const career = await careerService.updateCareer(req.params.id, req.body);
-
-    return res.status(200).json({
-      success: true,
-      message: "Career updated successfully",
-      data: career
+    const q = req.query.search || "";
+    const careers = await Career.find({
+      $or: [
+        { careerName: { $regex: q, $options: "i" } },
+        { careerCode: { $regex: q, $options: "i" } },
+        { jobRoles: { $regex: q, $options: "i" } },
+        { requiredSkills: { $regex: q, $options: "i" } }
+      ],
+      isActive: true
     });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    res.json(careers);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// DELETE CAREER
-// =====================================================
-
-const deleteCareer = async (req, res) => {
+exports.getCareerById = async (req, res) => {
   try {
-    await careerService.deleteCareer(req.params.id);
-
-    return res.status(200).json({
-      success: true,
-      message: "Career deleted successfully"
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
+    const career = await Career.findById(req.params.id);
+    if (!career) return res.status(404).json({ message: "Career not found" });
+    res.json(career);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// SEARCH CAREERS
-// =====================================================
-
-const searchCareers = async (req, res) => {
+exports.updateCareer = async (req, res) => {
   try {
-    const { search } = req.query;
-
-    const careers = await careerService.searchCareers(search);
-
-    return res.status(200).json({
-      success: true,
-      message: "Career search completed successfully",
-      count: careers.length,
-      data: careers
+    const updated = await Career.findByIdAndUpdate(req.params.id, req.body, {
+      new: true
     });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET FEATURED CAREERS
-// =====================================================
-
-const getFeaturedCareers = async (req, res) => {
+exports.deleteCareer = async (req, res) => {
   try {
-    const careers = await careerService.getFeaturedCareers();
-
-    return res.status(200).json({
-      success: true,
-      message: "Featured careers fetched successfully",
-      count: careers.length,
-      data: careers
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    await Career.findByIdAndDelete(req.params.id);
+    res.json({ message: "Career deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-};
-
-// =====================================================
-// EXPORT
-// =====================================================
-
-module.exports = {
-  createCareer,
-  getAllCareers,
-  getCareerById,
-  updateCareer,
-  deleteCareer,
-  searchCareers,
-  getFeaturedCareers
 };

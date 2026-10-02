@@ -1,20 +1,47 @@
 const express = require("express");
+const {
+  getRecommendationsAfterAssessment,
+  createRecommendation,
+  getAllRecommendations,
+  getRecommendationById,
+  updateRecommendation,
+  deleteRecommendation
+} = require("../controller/careerRecommendationController.js");
+
+// Direct CommonJS imports to prevent TypeError issues
+const authMiddleware = require("../middleware/authMiddleware.js");
+const { roleMiddleware } = require("../middleware/roleMiddleware.js");
 
 const router = express.Router();
 
-const {
-  generateCareerRecommendations,
-  getStudentRecommendations,
-  getRecommendationById,
+// Dynamic Assessment Flow: Get recommendations by Assessment Attempt ID
+router.get(
+  "/assessment/:attemptId",
+  authMiddleware,
+  getRecommendationsAfterAssessment
+);
+
+// Standard CRUD Operations
+router.get("/all", authMiddleware, getAllRecommendations);
+router.get("/:id", authMiddleware, getRecommendationById);
+
+router.post(
+  "/create",
+  authMiddleware,
+  roleMiddleware("admin"),
+  createRecommendation
+);
+router.put(
+  "/update/:id",
+  authMiddleware,
+  roleMiddleware("admin"),
+  updateRecommendation
+);
+router.delete(
+  "/delete/:id",
+  authMiddleware,
+  roleMiddleware("admin"),
   deleteRecommendation
-} = require("../controller/careerRecommendationController");
-
-router.post("/generate", generateCareerRecommendations);
-
-router.get("/student/:studentId", getStudentRecommendations);
-
-router.get("/:id", getRecommendationById);
-
-router.delete("/delete/:id", deleteRecommendation);
+);
 
 module.exports = router;

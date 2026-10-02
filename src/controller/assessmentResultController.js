@@ -1,132 +1,61 @@
-const assessmentResultService = require("../services/assessmentResultService");
+const AssessmentResult = require("../model/assessment/assessmentResultModel");
 
-// =====================================================
-// CREATE RESULT
-// =====================================================
-
-const createAssessmentResult = async (req, res) => {
+exports.createResult = async (req, res) => {
   try {
     const { attemptId } = req.body;
-
-    if (!attemptId) {
-      return res.status(400).json({
-        success: false,
-        message: "attemptId is required"
-      });
-    }
-
-    const result =
-      await assessmentResultService.createAssessmentResult(attemptId);
-
-    return res.status(201).json({
-      success: true,
-      message: "Assessment result created successfully",
-      data: result
+    const result = await AssessmentResult.create({
+      attemptId,
+      studentId: req.user.id
     });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET RESULT BY ID
-// =====================================================
-
-const getAssessmentResultById = async (req, res) => {
+exports.getResultsByStudent = async (req, res) => {
   try {
-    const result = await assessmentResultService.getAssessmentResultById(
-      req.params.id
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Assessment result fetched successfully",
-      data: result
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
+    const results = await AssessmentResult.find({
+      studentId: req.params.studentId
+    }).populate("assessment");
+    res.json(results);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET STUDENT RESULTS
-// =====================================================
-
-const getStudentResults = async (req, res) => {
+exports.getLatestResultByStudent = async (req, res) => {
   try {
-    const results = await assessmentResultService.getStudentResults(
-      req.params.studentId
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Student assessment results fetched successfully",
-      data: results
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
+    const result = await AssessmentResult.findOne({
+      studentId: req.params.studentId
+    })
+      .populate("assessment")
+      .sort({ createdAt: -1 });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET ASSESSMENT RESULTS
-// =====================================================
-
-const getAssessmentResults = async (req, res) => {
+exports.getResultByAssessmentId = async (req, res) => {
   try {
-    const results = await assessmentResultService.getAssessmentResults(
-      req.params.assessmentId
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Assessment results fetched successfully",
-      data: results
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
+    const result = await AssessmentResult.findOne({
+      assessment: req.params.assessmentId
+    }).sort({ createdAt: -1 });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET LATEST STUDENT RESULT
-// =====================================================
-
-const getLatestStudentResult = async (req, res) => {
+exports.getResultById = async (req, res) => {
   try {
-    const result = await assessmentResultService.getLatestStudentResult(
-      req.params.studentId
+    const result = await AssessmentResult.findById(req.params.id).populate(
+      "assessment"
     );
-
-    return res.status(200).json({
-      success: true,
-      message: "Latest assessment result fetched successfully",
-      data: result
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
+    if (!result) return res.status(404).json({ message: "Result not found" });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-};
-
-module.exports = {
-  createAssessmentResult,
-  getAssessmentResultById,
-  getStudentResults,
-  getAssessmentResults,
-  getLatestStudentResult
 };

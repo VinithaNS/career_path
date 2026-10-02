@@ -1,58 +1,13 @@
 const express = require("express");
-
 const router = express.Router();
+const careerController = require("../controller/careerController");
 
-const {
-  createCareer,
-  getAllCareers,
-  getCareerById,
-  updateCareer,
-  deleteCareer,
-  searchCareers,
-  getFeaturedCareers
-} = require("../controller/careerController");
-
-// =====================================================
-// CREATE CAREER
-// =====================================================
-
-router.post("/create", createCareer);
-
-// =====================================================
-// GET ALL CAREERS
-// =====================================================
-
-router.get("/all", getAllCareers);
-
-// =====================================================
-// SEARCH CAREERS
-// IMPORTANT: Keep this BEFORE /:id
-// =====================================================
-
-router.get("/search", searchCareers);
-
-// =====================================================
-// GET FEATURED CAREERS
-// =====================================================
-
-router.get("/featured", getFeaturedCareers);
-
-// =====================================================
-// GET CAREER BY ID
-// =====================================================
-
-router.get("/:id", getCareerById);
-
-// =====================================================
-// UPDATE CAREER
-// =====================================================
-
-router.put("/update/:id", updateCareer);
-
-// =====================================================
-// DELETE CAREER
-// =====================================================
-
-router.delete("/delete/:id", deleteCareer);
+router.post("/create", careerController.createCareer);
+router.get("/all", careerController.getAllCareers);
+router.get("/featured", careerController.getFeaturedCareers);
+router.get("/search", careerController.searchCareers);
+router.get("/:id", careerController.getCareerById);
+router.put(["/update/:id", "/:id"], careerController.updateCareer);
+router.delete(["/delete/:id", "/:id"], careerController.deleteCareer);
 
 module.exports = router;

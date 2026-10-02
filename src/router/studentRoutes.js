@@ -1,47 +1,12 @@
 const express = require("express");
-
-const {
-  createStudent,
-  getMyProfile,
-  getStudentById,
-  updateStudent,
-  deleteStudent
-} = require("../controller/studentController");
-
-const authMiddleware = require("../middleware/authMiddleware");
-
-const roleMiddleware = require("../middleware/roleMiddleware");
-
 const router = express.Router();
+const studentController = require("../controller/studentController");
+const auth = require("../middleware/authMiddleware");
 
-// Create profile
-router.post(
-  "/create",
-  authMiddleware,
-  roleMiddleware("student"),
-  createStudent
-);
-
-// My profile
-router.get("/me", authMiddleware, roleMiddleware("student"), getMyProfile);
-
-// Update profile
-router.put(
-  "/update/:id",
-  authMiddleware,
-  roleMiddleware("student"),
-  updateStudent
-);
-
-// Delete profile
-router.delete(
-  "/delete/:id",
-  authMiddleware,
-  roleMiddleware("student"),
-  deleteStudent
-);
-
-// Get student by ID
-router.get("/:id", authMiddleware, getStudentById);
+router.post("/create", auth, studentController.createStudent);
+router.get("/me", auth, studentController.getMyProfile);
+router.get("/:id", auth, studentController.getStudentById);
+router.put(["/update/:id", "/:id"], auth, studentController.updateStudent);
+router.delete(["/delete/:id", "/:id"], auth, studentController.deleteStudent);
 
 module.exports = router;

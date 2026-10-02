@@ -1,88 +1,21 @@
 const express = require("express");
-
 const router = express.Router();
+const assessmentQuestionController = require("../controller/assessmentQuestionController");
 
-const {
-  createAssessmentQuestion,
-  getAllAssessmentQuestions,
-  getQuestionsByAssessment,
-  getAssessmentQuestionById,
-  updateAssessmentQuestion,
-  deleteAssessmentQuestion,
-  toggleQuestionStatus
-} = require(
-  "../controller/assessmentQuestionController"
-);
-
-
-// =====================================================
-// CREATE QUESTION
-// =====================================================
-
-router.post(
-  "/create",
-  createAssessmentQuestion
-);
-
-
-// =====================================================
-// GET ALL QUESTIONS
-// =====================================================
-
-router.get(
-  "/all",
-  getAllAssessmentQuestions
-);
-
-
-// =====================================================
-// GET QUESTIONS BY ASSESSMENT
-// =====================================================
-
+router.post("/create", assessmentQuestionController.createQuestion);
+router.get("/all", assessmentQuestionController.getAllQuestions);
 router.get(
   "/assessment/:assessmentId",
-  getQuestionsByAssessment
+  assessmentQuestionController.getQuestionsByAssessmentId
 );
-
-
-// =====================================================
-// GET QUESTION BY ID
-// =====================================================
-
-router.get(
-  "/:id",
-  getAssessmentQuestionById
-);
-
-
-// =====================================================
-// UPDATE
-// =====================================================
-
+router.get("/:id", assessmentQuestionController.getQuestionById);
 router.put(
-  "/update/:id",
-  updateAssessmentQuestion
+  ["/update/:id", "/:id"],
+  assessmentQuestionController.updateQuestion
 );
-
-
-// =====================================================
-// TOGGLE STATUS
-// =====================================================
-
-router.put(
-  "/:id/toggle-status",
-  toggleQuestionStatus
-);
-
-
-// =====================================================
-// DELETE
-// =====================================================
-
 router.delete(
-  "/delete/:id",
-  deleteAssessmentQuestion
+  ["/delete/:id", "/:id"],
+  assessmentQuestionController.deleteQuestion
 );
-
 
 module.exports = router;

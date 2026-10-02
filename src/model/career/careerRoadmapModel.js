@@ -1,34 +1,28 @@
 const mongoose = require("mongoose");
 
-const roadmapStepSchema = new mongoose.Schema(
-  {
-    stepNumber: { type: Number, required: true },
-    title: { type: String, required: true },
-    description: { type: String },
-    topics: { type: [String], default: [] },
-    tools: { type: [String], default: [] },
-    practicePlatforms: { type: [String], default: [] },
-    miniProject: { type: String, default: "" },
-    estimatedDuration: { type: String, default: "3 - 4 Weeks" }
-  },
-  { _id: true }
-);
+const roadmapStepSchema = new mongoose.Schema({
+  stepNumber: { type: Number, required: true },
+  title: { type: String, required: true },
+  description: { type: String },
+  topics: [{ type: String }],
+  tools: [{ type: String }],
+  practicePlatforms: [{ type: String }],
+  miniProject: { type: String },
+  estimatedDuration: { type: String }
+});
 
 const careerRoadmapSchema = new mongoose.Schema(
   {
-    title: {
-      type: String,
-      required: true,
-      unique: true // e.g. "Software Developer Roadmap"
-    },
-    description: {
-      type: String
-    },
+    careerId: { type: mongoose.Schema.Types.ObjectId, ref: "Career" },
+    title: { type: String, required: true },
+    slug: { type: String },
+    description: { type: String },
+    duration: { type: String, default: "12-18 Months" },
     steps: [roadmapStepSchema],
-    isActive: {
-      type: Boolean,
-      default: true
-    }
+    requiredSkills: [{ type: String }],
+    recommendedCourses: [{ type: String }],
+    recommendedCertifications: [{ type: String }],
+    isActive: { type: Boolean, default: true }
   },
   { timestamps: true }
 );

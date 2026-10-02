@@ -1,17 +1,16 @@
 const express = require("express");
 const router = express.Router();
-const {
-  getActiveDegreeCourses,
-  getAllDegreeCourses,
-  getCourseByName,
-  getDegreeCourseById,
-  createDegreeCourse
-} = require("../controller/degreeCourseController");
+const degreeCourseController = require("../controller/degreeCourseController");
 
-router.get("/active", getActiveDegreeCourses);
-router.get("/all", getAllDegreeCourses);
-router.get("/by-name", getCourseByName);
-router.post("/create", createDegreeCourse);
-router.get("/:id", getDegreeCourseById);
+router.post("/create", degreeCourseController.createCourse);
+router.get("/all", degreeCourseController.getAllCourses);
+router.get("/search", degreeCourseController.searchCourses);
+router.get(
+  "/category/:categoryId",
+  degreeCourseController.getCoursesByCategory
+);
+router.get("/:id", degreeCourseController.getCourseById);
+router.put(["/update/:id", "/:id"], degreeCourseController.updateCourse);
+router.delete(["/delete/:id", "/:id"], degreeCourseController.deleteCourse);
 
 module.exports = router;

@@ -2,89 +2,31 @@ const mongoose = require("mongoose");
 
 const aiRecommendationSchema = new mongoose.Schema(
   {
-    student: {
+    studentId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Student",
+      ref: "User",
       required: true
     },
-
-    assessmentResult: {
+    assessmentResultId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "AssessmentResult",
-      required: true
+      ref: "AssessmentResult"
     },
-
-    recommendedCareers: [
+    careerRecommendations: [
       {
-        career: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "Career",
-          required: true
-        },
-
-        matchPercentage: {
-          type: Number,
-          min: 0,
-          max: 100,
-          default: 0
-        },
-
-        reason: {
-          type: String,
-          default: ""
-        },
-
-        strengths: [
-          {
-            type: String
-          }
-        ],
-
-        skillsToDevelop: [
-          {
-            type: String
-          }
-        ]
+        career: { type: mongoose.Schema.Types.ObjectId, ref: "Career" },
+        matchPercentage: { type: Number },
+        reason: { type: String },
+        strengths: [{ type: String }],
+        skillsToDevelop: [{ type: String }]
       }
     ],
-
-    overallRecommendation: {
-      type: String,
-      default: ""
-    },
-
-    studentStrengths: [
-      {
-        type: String
-      }
-    ],
-
-    recommendedSkills: [
-      {
-        type: String
-      }
-    ],
-
-    suggestedLearningPath: [
-      {
-        type: String
-      }
-    ],
-
-    aiGenerated: {
-      type: Boolean,
-      default: false
-    },
-
-    status: {
-      type: String,
-      enum: ["Generated", "Pending", "Failed"],
-      default: "Generated"
-    }
+    overallRecommendation: { type: String },
+    studentStrengths: [{ type: String }],
+    recommendedSkills: [{ type: String }],
+    suggestedLearningPath: [{ type: String }],
+    aiGenerated: { type: Boolean, default: true }
   },
-  {
-    timestamps: true
-  }
+  { timestamps: true }
 );
 
 module.exports = mongoose.model("AIRecommendation", aiRecommendationSchema);

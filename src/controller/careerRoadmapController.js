@@ -1,85 +1,70 @@
-const careerRoadmapService = require("../services/careerRoadmapService");
+const CareerRoadmap = require("../model/career/careerRoadmapModel");
 
-const getAllRoadmaps = async (req, res) => {
+exports.createRoadmap = async (req, res) => {
   try {
-    const roadmaps = await careerRoadmapService.getAllRoadmaps();
-    return res
-      .status(200)
-      .json({ success: true, count: roadmaps.length, data: roadmaps });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    const roadmap = await CareerRoadmap.create(req.body);
+    res.status(201).json(roadmap);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-const getRoadmapById = async (req, res) => {
+exports.getAllRoadmaps = async (req, res) => {
   try {
-    const roadmap = await careerRoadmapService.getRoadmapById(req.params.id);
+    const roadmaps = await CareerRoadmap.find({ isActive: true });
+    res.json(roadmaps);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.getRoadmapByCareerId = async (req, res) => {
+  try {
+    let roadmap = await CareerRoadmap.findOne({
+      careerId: req.params.careerId,
+      isActive: true
+    });
     if (!roadmap) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Roadmap not found" });
+      roadmap = await CareerRoadmap.findById(req.params.careerId);
+      if (!roadmap)
+        return res
+          .status(404)
+          .json({ message: "Roadmap not found for this career" });
     }
-    return res.status(200).json({ success: true, data: roadmap });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    res.json(roadmap);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-const getRoadmapByTitle = async (req, res) => {
+exports.getRoadmapById = async (req, res) => {
   try {
-    const { title } = req.query;
-    if (!title) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Title query is required" });
-    }
-    const roadmap = await careerRoadmapService.getRoadmapByTitle(title);
-    if (!roadmap) {
-      return res
-        .status(404)
-        .json({
-          success: false,
-          message: `Roadmap matching '${title}' not found`
-        });
-    }
-    return res.status(200).json({ success: true, data: roadmap });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    const roadmap = await CareerRoadmap.findById(req.params.id);
+    if (!roadmap) return res.status(404).json({ message: "Roadmap not found" });
+    res.json(roadmap);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-const createRoadmap = async (req, res) => {
+exports.updateRoadmap = async (req, res) => {
   try {
-    const roadmap = await careerRoadmapService.createRoadmap(req.body);
-    return res.status(201).json({ success: true, data: roadmap });
-  } catch (error) {
-    return res.status(400).json({ success: false, message: error.message });
-  }
-};
-
-const updateRoadmapStep = async (req, res) => {
-  try {
-    const { id, stepId } = req.params;
-    const roadmap = await careerRoadmapService.updateRoadmapStep(
-      id,
-      stepId,
-      req.body
+    const updated = await CareerRoadmap.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
     );
-    if (!roadmap) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Roadmap or Step not found" });
-    }
-    return res.status(200).json({ success: true, data: roadmap });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-module.exports = {
-  getAllRoadmaps,
-  getRoadmapById,
-  getRoadmapByTitle,
-  createRoadmap,
-  updateRoadmapStep
+exports.deleteRoadmap = async (req, res) => {
+  try {
+    await CareerRoadmap.findByIdAndDelete(req.params.id);
+    res.json({ message: "Roadmap deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 };

@@ -1,44 +1,12 @@
 const express = require("express");
-
 const router = express.Router();
+const governmentExamController = require("../controller/governmentExamController");
 
-const {
-  createGovernmentExam,
-  getAllGovernmentExams,
-  getActiveGovernmentExams,
-  getGovernmentExamById,
-  searchGovernmentExams,
-  getExamsByCareer,
-  getExamsBySkill,
-  updateGovernmentExam,
-  deleteGovernmentExam
-} = require("../controller/governmentExamController");
-
-// CREATE
-router.post("/create", createGovernmentExam);
-
-// GET ALL
-router.get("/all", getAllGovernmentExams);
-
-// GET ACTIVE
-router.get("/active", getActiveGovernmentExams);
-
-// SEARCH
-router.get("/search", searchGovernmentExams);
-
-// GET BY CAREER
-router.get("/career/:careerId", getExamsByCareer);
-
-// GET BY SKILL
-router.get("/skill/:skillId", getExamsBySkill);
-
-// GET BY ID
-router.get("/:id", getGovernmentExamById);
-
-// UPDATE
-router.put("/update/:id", updateGovernmentExam);
-
-// DELETE
-router.delete("/delete/:id", deleteGovernmentExam);
+router.post("/create", governmentExamController.createExam);
+router.get("/all", governmentExamController.getAllExams);
+router.get("/search", governmentExamController.searchExams);
+router.get("/:id", governmentExamController.getExamById);
+router.put(["/update/:id", "/:id"], governmentExamController.updateExam);
+router.delete(["/delete/:id", "/:id"], governmentExamController.deleteExam);
 
 module.exports = router;

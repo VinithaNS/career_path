@@ -1,221 +1,68 @@
-const governmentExamService = require("../services/governmentExamService");
+const GovernmentExam = require("../model/exam/governmentExamModel");
 
-// =====================================================
-// CREATE GOVERNMENT EXAM
-// =====================================================
-
-const createGovernmentExam = async (req, res) => {
+exports.createExam = async (req, res) => {
   try {
-    const exam = await governmentExamService.createGovernmentExam(req.body);
-
-    return res.status(201).json({
-      success: true,
-      message: "Government exam created successfully",
-      data: exam
-    });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    const exam = await GovernmentExam.create(req.body);
+    res.status(201).json(exam);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET ALL GOVERNMENT EXAMS
-// =====================================================
-
-const getAllGovernmentExams = async (req, res) => {
+exports.getAllExams = async (req, res) => {
   try {
-    const exams = await governmentExamService.getAllGovernmentExams();
-
-    return res.status(200).json({
-      success: true,
-      message: "Government exams fetched successfully",
-      data: exams
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    const exams = await GovernmentExam.find({ isActive: true });
+    res.json(exams);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET ACTIVE GOVERNMENT EXAMS
-// =====================================================
-
-const getActiveGovernmentExams = async (req, res) => {
+exports.searchExams = async (req, res) => {
   try {
-    const exams = await governmentExamService.getActiveGovernmentExams();
-
-    return res.status(200).json({
-      success: true,
-      message: "Active government exams fetched successfully",
-      data: exams
+    const q = req.query.search || "";
+    const exams = await GovernmentExam.find({
+      $or: [
+        { examName: { $regex: q, $options: "i" } },
+        { examCode: { $regex: q, $options: "i" } },
+        { conductingAuthority: { $regex: q, $options: "i" } }
+      ],
+      isActive: true
     });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    res.json(exams);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET GOVERNMENT EXAM BY ID
-// =====================================================
-
-const getGovernmentExamById = async (req, res) => {
+exports.getExamById = async (req, res) => {
   try {
-    const exam = await governmentExamService.getGovernmentExamById(
-      req.params.id
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Government exam fetched successfully",
-      data: exam
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
+    const exam = await GovernmentExam.findById(req.params.id);
+    if (!exam) return res.status(404).json({ message: "Exam not found" });
+    res.json(exam);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// SEARCH GOVERNMENT EXAMS
-// =====================================================
-
-const searchGovernmentExams = async (req, res) => {
+exports.updateExam = async (req, res) => {
   try {
-    const { search } = req.query;
-
-    if (!search) {
-      return res.status(400).json({
-        success: false,
-        message: "Search keyword is required"
-      });
-    }
-
-    const exams = await governmentExamService.searchGovernmentExams(search);
-
-    return res.status(200).json({
-      success: true,
-      message: "Government exam search completed successfully",
-      data: exams
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-// =====================================================
-// GET EXAMS BY CAREER
-// =====================================================
-
-const getExamsByCareer = async (req, res) => {
-  try {
-    const exams = await governmentExamService.getExamsByCareer(
-      req.params.careerId
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Government exams fetched successfully",
-      data: exams
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-// =====================================================
-// GET EXAMS BY SKILL
-// =====================================================
-
-const getExamsBySkill = async (req, res) => {
-  try {
-    const exams = await governmentExamService.getExamsBySkill(
-      req.params.skillId
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Government exams fetched successfully",
-      data: exams
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-// =====================================================
-// UPDATE GOVERNMENT EXAM
-// =====================================================
-
-const updateGovernmentExam = async (req, res) => {
-  try {
-    const exam = await governmentExamService.updateGovernmentExam(
+    const updated = await GovernmentExam.findByIdAndUpdate(
       req.params.id,
-      req.body
+      req.body,
+      { new: true }
     );
-
-    return res.status(200).json({
-      success: true,
-      message: "Government exam updated successfully",
-      data: exam
-    });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-// =====================================================
-// DELETE GOVERNMENT EXAM
-// =====================================================
-
-const deleteGovernmentExam = async (req, res) => {
+exports.deleteExam = async (req, res) => {
   try {
-    const result = await governmentExamService.deleteGovernmentExam(
-      req.params.id
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: result.message
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
+    await GovernmentExam.findByIdAndDelete(req.params.id);
+    res.json({ message: "Exam deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-};
-
-module.exports = {
-  createGovernmentExam,
-  getAllGovernmentExams,
-  getActiveGovernmentExams,
-  getGovernmentExamById,
-  searchGovernmentExams,
-  getExamsByCareer,
-  getExamsBySkill,
-  updateGovernmentExam,
-  deleteGovernmentExam
 };

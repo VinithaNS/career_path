@@ -2,68 +2,22 @@ const mongoose = require("mongoose");
 
 const assessmentSchema = new mongoose.Schema(
   {
-    title: {
-      type: String,
-      required: true,
-      trim: true
-    },
-
-    description: {
-      type: String,
-      trim: true
-    },
-
+    title: { type: String, required: true },
+    description: { type: String },
     category: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "AssessmentCategory",
-      required: true
+      ref: "AssessmentCategory"
     },
-
-    instructions: {
-      type: String,
-      trim: true
-    },
-
-    duration: {
-      type: Number,
-      required: true,
-      min: 1
-    },
-
-    totalQuestions: {
-      type: Number,
-      default: 0
-    },
-
-    passingScore: {
-      type: Number,
-      default: 0
-    },
-
-    difficulty: {
-      type: String,
-      enum: ["Easy", "Medium", "Hard"],
-      default: "Medium"
-    },
-
-    isActive: {
-      type: Boolean,
-      default: true
-    },
-
-    isPublished: {
-      type: Boolean,
-      default: false
-    },
-
-    displayOrder: {
-      type: Number,
-      default: 0
-    }
+    instructions: { type: String },
+    duration: { type: Number, required: true },
+    totalQuestions: { type: Number, default: 0 },
+    passingScore: { type: Number, default: 40 },
+    difficulty: { type: String, default: "Medium" },
+    isActive: { type: Boolean, default: true },
+    isPublished: { type: Boolean, default: true },
+    displayOrder: { type: Number, default: 1 }
   },
-  {
-    timestamps: true
-  }
+  { timestamps: true }
 );
 
 module.exports = mongoose.model("Assessment", assessmentSchema);

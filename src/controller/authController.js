@@ -1,105 +1,67 @@
-const authService = require("../services/authService");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const User = require("../model/user/userModel");
 
-const register = async (req, res) => {
+exports.register = async (req, res) => {
   try {
-    const result = await authService.registerUser(req.body);
+    const { firstName, lastName, email, mobile, password, role } = req.body;
+    let user = await User.findOne({ email });
+    if (user) return res.status(400).json({ message: "User already exists" });
 
-    return res.status(201).json({
-      success: true,
-      message: "Registration successful",
-      data: result
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    user = await User.create({
+      firstName,
+      lastName,
+      email,
+      mobile,
+      password: hashedPassword,
+      role: role || "student"
     });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+
+    const token = jwt.sign(
+      { id: user._id, email: user.email, role: user.role },
+      process.env.JWT_SECRET || "CareerPath_Secret_Key_2026_Secure",
+      { expiresIn: "7d" }
+    );
+
+    res
+      .status(201)
+      .json({ message: "User registered successfully", token, user });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-const login = async (req, res) => {
+exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
+    const user = await User.findOne({ email });
+    if (!user)
+      return res.status(400).json({ message: "Invalid email or password" });
 
-    const result = await authService.loginUser(email, password);
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch)
+      return res.status(400).json({ message: "Invalid email or password" });
 
-    return res.status(200).json({
-      success: true,
-      message: "Login successful",
-      data: result
+    const token = jwt.sign(
+      { id: user._id, email: user.email, role: user.role },
+      process.env.JWT_SECRET || "CareerPath_Secret_Key_2026_Secure",
+      { expiresIn: "7d" }
+    );
+
+    res.json({
+      token,
+      user: {
+        id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role
+      }
     });
-  } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: error.message
-    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-};
-
-const getMe = async (req, res) => {
-  try {
-    const user = await authService.getCurrentUser(req.user.id);
-
-    return res.status(200).json({
-      success: true,
-      message: "User fetched successfully",
-      data: user
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-const updateProfile = async (req, res) => {
-  try {
-    const user = await authService.updateUserProfile(req.user.id, req.body);
-
-    return res.status(200).json({
-      success: true,
-      message: "Profile updated successfully",
-      data: user
-    });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-const uploadAvatar = async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        message: "No file uploaded"
-      });
-    }
-
-    const avatarUrl = `/uploads/avatars/${req.file.filename}`;
-
-    const user = await authService.updateAvatar(req.user.id, avatarUrl);
-
-    return res.status(200).json({
-      success: true,
-      message: "Avatar updated successfully",
-      data: user
-    });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-module.exports = {
-  register,
-  login,
-  getMe,
-  updateProfile,
-  uploadAvatar
 };

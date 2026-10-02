@@ -1,43 +1,24 @@
 const express = require("express");
-
 const router = express.Router();
+const assessmentResultController = require("../controller/assessmentResultController");
+const authMiddleware = require("../middleware/authMiddleware");
 
-const {
-  createAssessmentResult,
-  getAssessmentResultById,
-  getStudentResults,
-  getAssessmentResults,
-  getLatestStudentResult
-} = require("../controller/assessmentResultController");
-
-// =====================================================
-// CREATE RESULT
-// =====================================================
-
-router.post("/create", createAssessmentResult);
-
-// =====================================================
-// GET STUDENT RESULTS
-// =====================================================
-
-router.get("/student/:studentId", getStudentResults);
-
-// =====================================================
-// GET LATEST STUDENT RESULT
-// =====================================================
-
-router.get("/student/:studentId/latest", getLatestStudentResult);
-
-// =====================================================
-// GET ASSESSMENT RESULTS
-// =====================================================
-
-router.get("/assessment/:assessmentId", getAssessmentResults);
-
-// =====================================================
-// GET RESULT BY ID
-// =====================================================
-
-router.get("/:id", getAssessmentResultById);
+router.post("/create", authMiddleware, assessmentResultController.createResult);
+router.get(
+  "/student/:studentId/latest",
+  authMiddleware,
+  assessmentResultController.getLatestResultByStudent
+);
+router.get(
+  "/student/:studentId",
+  authMiddleware,
+  assessmentResultController.getResultsByStudent
+);
+router.get(
+  "/assessment/:assessmentId",
+  authMiddleware,
+  assessmentResultController.getResultByAssessmentId
+);
+router.get("/:id", assessmentResultController.getResultById);
 
 module.exports = router;

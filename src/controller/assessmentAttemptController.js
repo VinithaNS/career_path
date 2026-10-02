@@ -1,193 +1,121 @@
-const assessmentAttemptService = require("../services/assessmentAttemptService");
+const AssessmentAttempt = require("../model/assessment/assessmentAttemptModel");
+const AssessmentQuestion = require("../model/assessment/assessmentQuestionModel");
+const AssessmentResult = require("../model/assessment/assessmentResultModel");
 
-// =====================================================
-// START ASSESSMENT
-// =====================================================
-
-const startAssessment = async (req, res) => {
+exports.startAttempt = async (req, res) => {
   try {
-    const { studentId, assessmentId } = req.body;
-
-    if (!studentId || !assessmentId) {
-      return res.status(400).json({
-        success: false,
-        message: "studentId and assessmentId are required"
-      });
-    }
-
-    const attempt = await assessmentAttemptService.startAssessment(
-      studentId,
-      assessmentId
-    );
-
-    return res.status(201).json({
-      success: true,
-      message: "Assessment started successfully",
-      data: attempt
+    const { assessmentId } = req.body;
+    const attempt = await AssessmentAttempt.create({
+      studentId: req.user.id,
+      assessmentId,
+      answers: []
     });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    res.status(201).json(attempt);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-// =====================================================
-// GET ATTEMPT BY ID
-// =====================================================
-
-const getAttemptById = async (req, res) => {
-  try {
-    const attempt = await assessmentAttemptService.getAttemptById(
-      req.params.id
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Assessment attempt fetched successfully",
-      data: attempt
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-// =====================================================
-// GET STUDENT ATTEMPTS
-// =====================================================
-
-const getStudentAttempts = async (req, res) => {
-  try {
-    const attempts = await assessmentAttemptService.getStudentAttempts(
-      req.params.studentId
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Student assessment attempts fetched successfully",
-      data: attempts
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-// =====================================================
-// GET ASSESSMENT ATTEMPTS
-// =====================================================
-
-const getAssessmentAttempts = async (req, res) => {
-  try {
-    const attempts = await assessmentAttemptService.getAssessmentAttempts(
-      req.params.assessmentId
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Assessment attempts fetched successfully",
-      data: attempts
-    });
-  } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
-
-// =====================================================
-// SUBMIT ANSWER
-// =====================================================
-
-const submitAnswer = async (req, res) => {
+exports.submitAnswer = async (req, res) => {
   try {
     const { questionId, selectedAnswer } = req.body;
+    const attempt = await AssessmentAttempt.findById(req.params.attemptId);
+    if (!attempt) return res.status(404).json({ message: "Attempt not found" });
 
-    if (!questionId || selectedAnswer === undefined) {
-      return res.status(400).json({
-        success: false,
-        message: "questionId and selectedAnswer are required"
-      });
+    const existingIndex = attempt.answers.findIndex(
+      (a) => a.questionId.toString() === questionId
+    );
+    if (existingIndex > -1) {
+      attempt.answers[existingIndex].selectedAnswer = selectedAnswer;
+    } else {
+      attempt.answers.push({ questionId, selectedAnswer });
     }
 
-    const attempt = await assessmentAttemptService.submitAnswer(
-      req.params.id,
-      questionId,
-      selectedAnswer
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Answer submitted successfully",
-      data: attempt
-    });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    await attempt.save();
+    res.json({ message: "Answer saved", attempt });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 };
 
-// =====================================================
-// COMPLETE ATTEMPT
-// =====================================================
-
-const completeAttempt = async (req, res) => {
+exports.completeAttempt = async (req, res) => {
   try {
-    const attempt = await assessmentAttemptService.completeAttempt(
-      req.params.id
-    );
+    const attempt = await AssessmentAttempt.findById(req.params.attemptId);
+    if (!attempt) return res.status(404).json({ message: "Attempt not found" });
 
-    return res.status(200).json({
-      success: true,
-      message: "Assessment completed successfully",
-      data: attempt
+    const questions = await AssessmentQuestion.find({
+      assessment: attempt.assessmentId
     });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
+    let totalScore = 0;
+    let correctCount = 0;
+
+    questions.forEach((q) => {
+      const studentAns = attempt.answers.find(
+        (a) => a.questionId.toString() === q._id.toString()
+      );
+      if (studentAns && studentAns.selectedAnswer === q.correctAnswer) {
+        totalScore += q.marks;
+        correctCount += 1;
+      }
     });
+
+    const percentage =
+      questions.length > 0
+        ? Math.round((correctCount / questions.length) * 100)
+        : 0;
+    attempt.isCompleted = true;
+    attempt.score = totalScore;
+    attempt.percentage = percentage;
+    await attempt.save();
+
+    const result = await AssessmentResult.create({
+      attemptId: attempt._id,
+      studentId: req.user.id,
+      assessment: attempt.assessmentId,
+      totalQuestions: questions.length,
+      correctAnswers: correctCount,
+      wrongAnswers: questions.length - correctCount,
+      percentage,
+      passed: percentage >= 40
+    });
+
+    res.json({ message: "Assessment completed", attempt, result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-// =====================================================
-// ABANDON ATTEMPT
-// =====================================================
-
-const abandonAttempt = async (req, res) => {
+exports.getAttemptById = async (req, res) => {
   try {
-    const attempt = await assessmentAttemptService.abandonAttempt(
-      req.params.id
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Assessment attempt abandoned successfully",
-      data: attempt
-    });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message
-    });
+    const attempt = await AssessmentAttempt.findById(
+      req.params.attemptId
+    ).populate("assessmentId");
+    if (!attempt) return res.status(404).json({ message: "Attempt not found" });
+    res.json(attempt);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
 
-module.exports = {
-  startAssessment,
-  getAttemptById,
-  getStudentAttempts,
-  getAssessmentAttempts,
-  submitAnswer,
-  completeAttempt,
-  abandonAttempt
+exports.getAttemptsByStudent = async (req, res) => {
+  try {
+    const attempts = await AssessmentAttempt.find({
+      studentId: req.params.studentId
+    });
+    res.json(attempts);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.getAttemptByAssessment = async (req, res) => {
+  try {
+    const attempt = await AssessmentAttempt.findOne({
+      assessmentId: req.params.assessmentId,
+      studentId: req.user.id
+    }).sort({ createdAt: -1 });
+    res.json(attempt);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 };
