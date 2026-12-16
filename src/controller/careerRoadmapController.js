@@ -11,7 +11,10 @@ exports.createRoadmap = async (req, res) => {
 
 exports.getAllRoadmaps = async (req, res) => {
   try {
-    const roadmaps = await CareerRoadmap.find({ isActive: true });
+    const roadmaps = await CareerRoadmap.find({ isActive: { $ne: false } })
+      .select("-__v")
+      .sort({ createdAt: -1, _id: -1 })
+      .lean();
     res.json(roadmaps);
   } catch (err) {
     res.status(500).json({ error: err.message });

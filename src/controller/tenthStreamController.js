@@ -6,7 +6,8 @@ exports.getActiveTenthStreams = async (req, res) => {
     const streams = await TenthStream.find({ isActive: true })
       .sort({ order: 1, name: 1 })
       .populate("relatedDepartments", "name slug")
-      .populate("relatedSkills", "name slug");
+      .populate("relatedSkills", "name slug")
+      .lean();
 
     res.status(200).json(streams);
   } catch (error) {
@@ -23,7 +24,8 @@ exports.getAllTenthStreams = async (req, res) => {
     const streams = await TenthStream.find()
       .sort({ order: 1, name: 1 })
       .populate("relatedDepartments", "name slug")
-      .populate("relatedSkills", "name slug");
+      .populate("relatedSkills", "name slug")
+      .lean();
 
     res.status(200).json(streams);
   } catch (error) {
@@ -39,7 +41,8 @@ exports.getTenthStreamById = async (req, res) => {
   try {
     const stream = await TenthStream.findById(req.params.id)
       .populate("relatedDepartments", "name slug shortDescription")
-      .populate("relatedSkills", "name slug");
+      .populate("relatedSkills", "name slug")
+      .lean();
 
     if (!stream) {
       return res.status(404).json({ message: "Tenth stream not found" });

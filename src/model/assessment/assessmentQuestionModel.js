@@ -13,10 +13,20 @@ const assessmentQuestionSchema = new mongoose.Schema(
     },
     questionText: { type: String, required: true },
     questionType: { type: String, default: "MCQ" },
+    streamTag: {
+      type: String,
+      enum: ["science", "commerce", "arts", "diploma", "general"],
+      default: "general"
+    },
     options: [
       {
         optionText: { type: String, required: true },
-        optionValue: { type: String, required: true }
+        optionValue: { type: String, required: true },
+        streamTag: {
+          type: String,
+          enum: ["science", "commerce", "arts", "diploma", "general"],
+          default: "general"
+        }
       }
     ],
     correctAnswer: { type: String, required: true },
@@ -28,5 +38,7 @@ const assessmentQuestionSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+assessmentQuestionSchema.index({ assessment: 1, isActive: 1, displayOrder: 1 });
 
 module.exports = mongoose.model("AssessmentQuestion", assessmentQuestionSchema);

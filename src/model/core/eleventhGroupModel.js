@@ -17,4 +17,7 @@ const eleventhGroupSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+eleventhGroupSchema.index({ isActive: 1, displayOrder: 1 });
+eleventhGroupSchema.index({ categoryId: 1, isActive: 1, displayOrder: 1 });
+
 module.exports = mongoose.model("EleventhGroup", eleventhGroupSchema);

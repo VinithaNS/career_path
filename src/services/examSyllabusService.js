@@ -77,7 +77,8 @@ const getSyllabusByExam = async (examId) => {
       isActive: true
     })
       .populate("governmentExam")
-      .sort({ displayOrder: 1 });
+      .sort({ displayOrder: 1 })
+      .lean();
 
     return syllabus;
   } catch (error) {

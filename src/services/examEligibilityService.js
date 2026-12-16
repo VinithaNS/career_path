@@ -79,7 +79,9 @@ const getEligibilityByExam = async (examId) => {
       isActive: true
     })
       .populate("governmentExam")
-      .populate("requiredSkills");
+      .populate("requiredSkills")
+      .sort({ displayOrder: 1 })
+      .lean();
 
     return eligibilities;
   } catch (error) {

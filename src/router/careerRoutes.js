@@ -3,6 +3,7 @@ const router = express.Router();
 const careerController = require("../controller/careerController");
 
 router.post("/create", careerController.createCareer);
+router.get("/active", careerController.getAllCareers);
 router.get("/all", careerController.getAllCareers);
 router.get("/featured", careerController.getFeaturedCareers);
 router.get("/search", careerController.searchCareers);

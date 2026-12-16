@@ -2,27 +2,26 @@ const mongoose = require("mongoose");
 
 const degreeCourseSchema = new mongoose.Schema(
   {
-    categoryId: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
     courseName: { type: String, required: true },
-    courseCode: { type: String, required: true },
+    courseCode: { type: String, required: true, unique: true },
+    degreeType: { type: String, required: true },
+    categoryName: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    duration: { type: String, default: "3-4 Years" },
+    eligibility: { type: String },
+    entranceExam: { type: String },
     shortDescription: { type: String },
     description: { type: String },
-    degreeType: { type: String, default: "UG" },
-    duration: { type: String },
-    eligibility: { type: String },
-    admissionProcess: { type: String },
-    subjects: [{ type: String }],
-    skills: [{ type: String }],
     careerOptions: [{ type: String }],
-    colleges: [{ type: mongoose.Schema.Types.ObjectId, ref: "College" }],
-    averageSalary: { type: String },
-    jobRoles: [{ type: String }],
-    higherStudies: [{ type: String }],
-    imageUrl: { type: String, default: "" },
     displayOrder: { type: Number, default: 1 },
     isActive: { type: Boolean, default: true }
   },
   { timestamps: true }
 );
+
+degreeCourseSchema.index({ categoryName: 1, isActive: 1, displayOrder: 1 });
 
 module.exports = mongoose.model("DegreeCourse", degreeCourseSchema);

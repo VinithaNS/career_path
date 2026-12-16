@@ -1,15 +1,33 @@
 const express = require("express");
+const compressionMiddleware = require("./src/middleware/compressionMiddleware");
+const apiCacheMiddleware = require("./src/middleware/apiCacheMiddleware");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const app = express();
 const mongoose = require("mongoose");
 dotenv.config();
 
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 // Middleware
+app.use(compressionMiddleware);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cors());
-app.use(express.json());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true
+  })
+);
+app.use(apiCacheMiddleware);
 
 app.get("/", (req, res) => {
   res.send("Server is working");
@@ -121,13 +139,19 @@ app.use("/api", require("./src/router/courseVideoRoutes"));
 app.use("/api/tenth-streams", require("./src/router/tenthStreamRoutes"));
 app.use("/api/diploma-courses", require("./src/router/diplomaRoutes"));
 app.use("/api/top-companies", require("./src/router/topCompanyRoutes"));
+app.use("/api/dashboard", require("./src/router/dashboardRoutes"));
 const PORT = process.env.PORT || 5000;
 const MONGO_URL = process.env.MONGO_URL;
 
-// Connect DB
+// Connect DB with pooling & fast fail timeout
 mongoose.set("strictQuery", false);
 mongoose
-  .connect(MONGO_URL)
+  .connect(MONGO_URL, {
+    maxPoolSize: 20,
+    minPoolSize: 5,
+    serverSelectionTimeoutMS: 5000,
+    socketTimeoutMS: 20000
+  })
   .then(() => console.log("MongoDB Connected Successfully"))
   .catch((err) => console.log("DB Connection Error:", err));
 

@@ -3,45 +3,73 @@ const GovernmentExam = require("../model/exam/governmentExamModel");
 exports.createExam = async (req, res) => {
   try {
     const exam = await GovernmentExam.create(req.body);
-    res.status(201).json(exam);
+    return res.status(201).json({
+      success: true,
+      message: "Government exam created successfully",
+      data: exam
+    });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    return res.status(400).json({ success: false, message: err.message });
   }
 };
 
 exports.getAllExams = async (req, res) => {
   try {
-    const exams = await GovernmentExam.find({ isActive: true });
-    res.json(exams);
+    const exams = await GovernmentExam.find({ isActive: { $ne: false } })
+      .select("-__v")
+      .sort({ createdAt: -1, _id: -1 })
+      .lean();
+    return res.json({
+      success: true,
+      count: exams.length,
+      data: exams
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ success: false, message: err.message });
   }
 };
 
 exports.searchExams = async (req, res) => {
   try {
-    const q = req.query.search || "";
-    const exams = await GovernmentExam.find({
-      $or: [
+    const q = String(req.query.search || "").trim();
+    const filter = { isActive: { $ne: false } };
+    if (q) {
+      filter.$or = [
         { examName: { $regex: q, $options: "i" } },
         { examCode: { $regex: q, $options: "i" } },
         { conductingAuthority: { $regex: q, $options: "i" } }
-      ],
-      isActive: true
+      ];
+    }
+    const exams = await GovernmentExam.find(filter)
+      .select("-__v")
+      .sort({ createdAt: -1, _id: -1 })
+      .lean();
+    return res.json({
+      success: true,
+      count: exams.length,
+      data: exams
     });
-    res.json(exams);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ success: false, message: err.message });
   }
 };
 
 exports.getExamById = async (req, res) => {
   try {
-    const exam = await GovernmentExam.findById(req.params.id);
-    if (!exam) return res.status(404).json({ message: "Exam not found" });
-    res.json(exam);
+    const exam = await GovernmentExam.findById(req.params.id)
+      .select("-__v")
+      .lean();
+    if (!exam) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Exam not found" });
+    }
+    return res.json({
+      success: true,
+      data: exam
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ success: false, message: err.message });
   }
 };
 
@@ -51,18 +79,26 @@ exports.updateExam = async (req, res) => {
       req.params.id,
       req.body,
       { new: true }
-    );
-    res.json(updated);
+    ).lean();
+    if (!updated) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Exam not found" });
+    }
+    return res.json({ success: true, data: updated });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    return res.status(400).json({ success: false, message: err.message });
   }
 };
 
 exports.deleteExam = async (req, res) => {
   try {
     await GovernmentExam.findByIdAndDelete(req.params.id);
-    res.json({ message: "Exam deleted successfully" });
+    return res.json({
+      success: true,
+      message: "Exam deleted successfully"
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ success: false, message: err.message });
   }
 };

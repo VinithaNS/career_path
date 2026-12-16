@@ -5,7 +5,8 @@ const getAllDepartments = async () => {
     .select(
       "departmentName code slug description iconUrl degreesOffered displayOrder"
     )
-    .sort({ displayOrder: 1, departmentName: 1 });
+    .sort({ displayOrder: 1, departmentName: 1 })
+    .lean();
 };
 
 const getDepartmentBySlug = async (slug) => {
@@ -24,7 +25,8 @@ const getDepartmentBySlug = async (slug) => {
       path: "careerRoadmaps",
       select: "title duration",
       strictPopulate: false
-    });
+    })
+    .lean();
 };
 
 const createDepartment = async (data) => {

@@ -4,13 +4,16 @@ const GovernmentExam = require("../model/exam/governmentExamModel");
 
 const getHomeData = async (req, res) => {
   try {
-    const [careerCount, collegeCount, examCount] = await Promise.all([
+    const [careerCount, collegeCount, examCount, careers] = await Promise.all([
       Career.countDocuments(),
       College.countDocuments(),
-      GovernmentExam.countDocuments()
+      GovernmentExam.countDocuments(),
+      Career.find({ isActive: true })
+        .select("careerName careerCode categoryId imageUrl isFeatured")
+        .sort({ displayOrder: 1 })
+        .limit(12)
+        .lean()
     ]);
-
-    const careers = await Career.find({});
 
     res.status(200).json({
       success: true,

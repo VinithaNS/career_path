@@ -3,18 +3,20 @@ const AssessmentQuestion = require("../model/assessment/assessmentQuestionModel"
 exports.createQuestion = async (req, res) => {
   try {
     const question = await AssessmentQuestion.create(req.body);
-    res.status(201).json(question);
+    return res.status(201).json({ success: true, data: question });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    return res.status(400).json({ success: false, message: err.message });
   }
 };
 
 exports.getAllQuestions = async (req, res) => {
   try {
-    const questions = await AssessmentQuestion.find({ isActive: true });
-    res.json(questions);
+    const questions = await AssessmentQuestion.find({ isActive: true })
+      .sort({ displayOrder: 1 })
+      .lean();
+    return res.json({ success: true, data: questions });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ success: false, message: err.message });
   }
 };
 
@@ -23,21 +25,27 @@ exports.getQuestionsByAssessmentId = async (req, res) => {
     const questions = await AssessmentQuestion.find({
       assessment: req.params.assessmentId,
       isActive: true
-    }).select("-correctAnswer -explanation");
-    res.json(questions);
+    })
+      .select("-correctAnswer -explanation")
+      .sort({ displayOrder: 1 })
+      .lean();
+    return res.json({ success: true, data: questions });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ success: false, message: err.message });
   }
 };
 
 exports.getQuestionById = async (req, res) => {
   try {
-    const question = await AssessmentQuestion.findById(req.params.id);
-    if (!question)
-      return res.status(404).json({ message: "Question not found" });
-    res.json(question);
+    const question = await AssessmentQuestion.findById(req.params.id).lean();
+    if (!question) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Question not found" });
+    }
+    return res.json({ success: true, data: question });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ success: false, message: err.message });
   }
 };
 
@@ -47,18 +55,21 @@ exports.updateQuestion = async (req, res) => {
       req.params.id,
       req.body,
       { new: true }
-    );
-    res.json(updated);
+    ).lean();
+    return res.json({ success: true, data: updated });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    return res.status(400).json({ success: false, message: err.message });
   }
 };
 
 exports.deleteQuestion = async (req, res) => {
   try {
     await AssessmentQuestion.findByIdAndDelete(req.params.id);
-    res.json({ message: "Question deleted successfully" });
+    return res.json({
+      success: true,
+      message: "Question deleted successfully"
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ success: false, message: err.message });
   }
 };

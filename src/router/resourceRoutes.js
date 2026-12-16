@@ -3,6 +3,7 @@ const router = express.Router();
 const resourceController = require("../controller/resourceController");
 
 router.post("/create", resourceController.createResource);
+router.get("/active", resourceController.getAllResources);
 router.get("/all", resourceController.getAllResources);
 router.get("/featured", resourceController.getFeaturedResources);
 router.get("/category/:categoryId", resourceController.getResourcesByCategory);
