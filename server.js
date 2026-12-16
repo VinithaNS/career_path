@@ -19,7 +19,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const isVercelPreview =
+        typeof origin === "string" && origin.endsWith(".vercel.app");
+      if (!origin || allowedOrigins.includes(origin) || isVercelPreview) {
         return callback(null, true);
       }
       return callback(new Error("Not allowed by CORS"));
@@ -31,6 +33,9 @@ app.use(apiCacheMiddleware);
 
 app.get("/", (req, res) => {
   res.send("Server is working");
+});
+app.get("/api", (req, res) => {
+  res.json({ success: true, message: "CareerPath API is running" });
 });
 // Routes
 app.use("/api/auth", require("./src/router/authRoutes"));
