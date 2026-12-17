@@ -1,6 +1,6 @@
 const AssessmentAttempt = require("../model/assessment/assessmentAttemptModel");
 const AssessmentResult = require("../model/assessment/assessmentResultModel");
-const { computeAttemptScoring } = require("./assessmentAttemptController");
+const { createOrGetResultForAttempt } = require("./assessmentAttemptController");
 
 exports.createResult = async (req, res) => {
   try {
@@ -15,13 +15,6 @@ exports.createResult = async (req, res) => {
         .json({ success: false, message: "attemptId is required" });
     }
 
-    const existing = await AssessmentResult.findOne({ attemptId })
-      .populate("assessment", "title passingScore")
-      .lean();
-    if (existing) {
-      return res.status(200).json({ success: true, data: existing });
-    }
-
     const attempt = await AssessmentAttempt.findById(attemptId).lean();
     if (!attempt) {
       return res
@@ -29,29 +22,14 @@ exports.createResult = async (req, res) => {
         .json({ success: false, message: "Attempt not found" });
     }
 
-    const scoring = await computeAttemptScoring(attempt);
-    const created = await AssessmentResult.create({
-      attemptId,
-      studentId: req.user.id,
-      assessment: attempt.assessmentId,
-      totalQuestions: scoring.totalQuestions,
-      correctAnswers: scoring.correctCount,
-      wrongAnswers: scoring.wrongAnswers,
-      skippedQuestions: scoring.skippedQuestions,
-      score: scoring.totalScore,
-      percentage: scoring.percentage,
-      passingScore: scoring.passingScore,
-      passed: scoring.passed,
-      resultStatus: scoring.resultStatus,
-      recommendedStream: scoring.recommendedStream,
-      streamScores: scoring.streamScores
-    });
+    const { result, isNew } = await createOrGetResultForAttempt(
+      attempt,
+      req.user.id
+    );
 
-    const populated = await AssessmentResult.findById(created._id)
-      .populate("assessment", "title passingScore")
-      .lean();
-
-    return res.status(201).json({ success: true, data: populated });
+    return res
+      .status(isNew ? 201 : 200)
+      .json({ success: true, data: result });
   } catch (err) {
     return res.status(400).json({ success: false, message: err.message });
   }

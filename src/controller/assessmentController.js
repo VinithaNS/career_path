@@ -19,7 +19,7 @@ exports.getActiveAssessments = async (req, res) => {
       isActive: true,
       isPublished: true
     })
-      .populate("category", "name slug")
+      .populate("category", "categoryName icon")
       .sort({ createdAt: -1 })
       .lean();
     return res.json({ success: true, data: assessments });
@@ -31,7 +31,7 @@ exports.getActiveAssessments = async (req, res) => {
 exports.getAllAssessments = async (req, res) => {
   try {
     const assessments = await Assessment.find({ isActive: true })
-      .populate("category", "name slug")
+      .populate("category", "categoryName icon")
       .sort({ createdAt: -1 })
       .lean();
     return res.json({ success: true, data: assessments });
@@ -43,7 +43,7 @@ exports.getAllAssessments = async (req, res) => {
 exports.getAssessmentById = async (req, res) => {
   try {
     const assessment = await Assessment.findById(req.params.id)
-      .populate("category", "name slug")
+      .populate("category", "categoryName icon")
       .lean();
     if (!assessment) {
       return res
