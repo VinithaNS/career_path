@@ -132,6 +132,56 @@ exports.submitAnswer = async (req, res) => {
   }
 };
 
+const createOrGetResultForAttempt = async (attempt, studentId) => {
+  const existing = await AssessmentResult.findOne({ attemptId: attempt._id })
+    .populate("assessment", "title passingScore")
+    .lean();
+  if (existing) {
+    return { result: existing, isNew: false };
+  }
+
+  const scoring = await computeAttemptScoring(attempt);
+  const payload = {
+    attemptId: attempt._id,
+    studentId,
+    assessment: attempt.assessmentId,
+    totalQuestions: scoring.totalQuestions,
+    correctAnswers: scoring.correctCount,
+    wrongAnswers: scoring.wrongAnswers,
+    skippedQuestions: scoring.skippedQuestions,
+    score: scoring.totalScore,
+    percentage: scoring.percentage,
+    passingScore: scoring.passingScore,
+    passed: scoring.passed,
+    resultStatus: scoring.resultStatus,
+    recommendedStream: scoring.recommendedStream,
+    streamScores: scoring.streamScores
+  };
+
+  let created;
+  try {
+    created = await AssessmentResult.create(payload);
+  } catch (err) {
+    const isStaleAttemptIndex =
+      err?.code === 11000 &&
+      (err?.keyPattern?.attempt !== undefined ||
+        String(err?.message || "").includes("attempt_1"));
+
+    if (!isStaleAttemptIndex) {
+      throw err;
+    }
+
+    await AssessmentResult.collection.dropIndex("attempt_1").catch(() => {});
+    created = await AssessmentResult.create(payload);
+  }
+
+  const populated = await AssessmentResult.findById(created._id)
+    .populate("assessment", "title passingScore")
+    .lean();
+
+  return { result: populated || created, isNew: true };
+};
+
 exports.completeAttempt = async (req, res) => {
   try {
     const attempt = await AssessmentAttempt.findById(req.params.attemptId);
@@ -147,25 +197,7 @@ exports.completeAttempt = async (req, res) => {
     attempt.percentage = scoring.percentage;
     await attempt.save();
 
-    let result = await AssessmentResult.findOne({ attemptId: attempt._id });
-    if (!result) {
-      result = await AssessmentResult.create({
-        attemptId: attempt._id,
-        studentId: req.user.id,
-        assessment: attempt.assessmentId,
-        totalQuestions: scoring.totalQuestions,
-        correctAnswers: scoring.correctCount,
-        wrongAnswers: scoring.wrongAnswers,
-        skippedQuestions: scoring.skippedQuestions,
-        score: scoring.totalScore,
-        percentage: scoring.percentage,
-        passingScore: scoring.passingScore,
-        passed: scoring.passed,
-        resultStatus: scoring.resultStatus,
-        recommendedStream: scoring.recommendedStream,
-        streamScores: scoring.streamScores
-      });
-    }
+    const { result } = await createOrGetResultForAttempt(attempt, req.user.id);
 
     return res.json({
       success: true,
@@ -232,3 +264,4 @@ exports.getAttemptByAssessment = async (req, res) => {
 };
 
 exports.computeAttemptScoring = computeAttemptScoring;
+exports.createOrGetResultForAttempt = createOrGetResultForAttempt;
