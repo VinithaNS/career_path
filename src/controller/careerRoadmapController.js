@@ -6,6 +6,8 @@ const normalizeLabel = (value) =>
   String(value || "")
     .toLowerCase()
     .replace(/\b(career|roadmap|path|guide|complete)\b/g, " ")
+    .replace(/\b(developer|development)\b/g, "dev")
+    .replace(/\b(engineer|engineering)\b/g, "eng")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
@@ -63,6 +65,67 @@ exports.getAllRoadmaps = async (req, res) => {
     res.json(roadmaps);
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+};
+
+exports.getRoadmapByTitle = async (req, res) => {
+  try {
+    const title = String(req.query.title || "").trim();
+    if (!title) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Title query parameter is required" });
+    }
+
+    const activeRoadmaps = await CareerRoadmap.find({
+      isActive: { $ne: false }
+    })
+      .select("-__v")
+      .lean();
+
+    let bestMatch = null;
+    let bestScore = 0;
+
+    for (const rm of activeRoadmaps) {
+      const score = scoreRoadmapMatch(rm, [title]);
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = rm;
+      }
+    }
+
+    if (bestMatch && bestScore >= 45) {
+      return res.json({ success: true, data: bestMatch });
+    }
+
+    // Fallback: resolve matching Career by name/jobRole, then find its linked roadmap
+    const escaped = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const matchedCareer = await Career.findOne({
+      isActive: { $ne: false },
+      $or: [
+        { careerName: { $regex: new RegExp(escaped, "i") } },
+        { jobRoles: { $regex: new RegExp(escaped, "i") } }
+      ]
+    })
+      .select("_id careerName jobRoles")
+      .lean();
+
+    if (matchedCareer) {
+      const linked = await CareerRoadmap.findOne({
+        careerId: matchedCareer._id,
+        isActive: { $ne: false }
+      }).lean();
+      if (linked) {
+        return res.json({ success: true, data: linked });
+      }
+    }
+
+    return res.status(404).json({
+      success: false,
+      message: `No exact roadmap found for "${title}"`
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
   }
 };
 

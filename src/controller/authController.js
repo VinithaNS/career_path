@@ -18,6 +18,7 @@ const buildSafeUser = (user) => ({
   lastName: user.lastName || "",
   email: user.email,
   mobile: user.mobile || "",
+  avatarUrl: user.avatarUrl || "",
   role: user.role
 });
 
