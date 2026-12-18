@@ -120,7 +120,6 @@
 // app.use("/api", require("./src/router/courseVideoRoutes"));
 // app.use("/api/tenth-streams", require("./src/router/tenthStreamRoutes"));
 // app.use("/api/diploma-courses", require("./src/router/diplomaRoutes"));
-// app.use("/api/top-companies", require("./src/router/topCompanyRoutes"));
 // const PORT = process.env.PORT || 5000;
 // const MONGO_URL = process.env.MONGO_URL;
 

@@ -34,7 +34,6 @@ const CACHEABLE_PREFIXES = [
   "/api/subjects",
   "/api/group-subjects",
   "/api/tenth-streams",
-  "/api/top-companies",
   "/api/course-videos"
 ];
 

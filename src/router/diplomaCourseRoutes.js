@@ -11,6 +11,7 @@ const {
   deleteDiplomaCourse
 } = require("../controller/diplomaCourseController");
 
+router.get("/active", getAllDiplomaCourses);
 router.get("/all", getAllDiplomaCourses);
 router.get("/search", getAllDiplomaCourses);
 router.get("/categories", getDiplomaCategoriesSummary);
