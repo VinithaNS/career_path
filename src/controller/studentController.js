@@ -141,7 +141,10 @@ exports.uploadAvatar = async (req, res) => {
         .json({ success: false, message: "Please select an image file" });
     }
 
-    const avatarUrl = `/uploads/avatars/${req.file.filename}`;
+    const avatarUrl = req.file.buffer
+      ? `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`
+      : `/uploads/avatars/${req.file.filename}`;
+
     await User.findByIdAndUpdate(req.user.id, { $set: { avatarUrl } });
 
     return res.status(200).json({

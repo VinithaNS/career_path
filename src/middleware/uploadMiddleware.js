@@ -1,22 +1,6 @@
-const fs = require("fs");
 const multer = require("multer");
-const path = require("path");
 
-const avatarUploadDir = path.resolve(__dirname, "..", "..", "uploads", "avatars");
-fs.mkdirSync(avatarUploadDir, { recursive: true });
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    fs.mkdirSync(avatarUploadDir, { recursive: true });
-    cb(null, avatarUploadDir);
-  },
-  filename: (req, file, cb) => {
-    const userId = req.user?.id || "user";
-    const ext = path.extname(file.originalname || "") || ".png";
-    const uniqueName = `${userId}-${Date.now()}${ext}`;
-    cb(null, uniqueName);
-  }
-});
+const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
   const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
