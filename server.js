@@ -1,4 +1,5 @@
 const express = require("express");
+const path = require("path");
 const compressionMiddleware = require("./src/middleware/compressionMiddleware");
 const apiCacheMiddleware = require("./src/middleware/apiCacheMiddleware");
 const dotenv = require("dotenv");
@@ -16,6 +17,7 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
 app.use(compressionMiddleware);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use(
   cors({
     origin: (origin, callback) => {
